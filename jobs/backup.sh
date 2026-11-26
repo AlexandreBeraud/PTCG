@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Sauvegarde quotidienne de toute la base ptcg (ancienne appli + v2).
+# Sauvegarde quotidienne de toute la base ptcg.
 # Un fichier par jour, gardé KEEP_DAYS jours. Restauration :
-#   docker exec -i postgres-db-1 pg_restore -U pi_admin -d ptcg --clean < ptcg-AAAA-MM-JJ.dump
+#   sudo docker exec -i db pg_restore -U drom -d ptcg --clean < ptcg-AAAA-MM-JJ.dump
 set -uo pipefail
 cd "$(dirname "$0")"
 
 # mêmes réglages que les jobs Node (jobs/.env)
 if [ -f .env ]; then set -a; . ./.env; set +a; fi
-BACKUP_DIR="${BACKUP_DIR:-/mnt/nas/Sauvegardes/ptcg/quotidien}"
-PG_CONTAINER="${PG_CONTAINER:-postgres-db-1}"
-PG_USER="${PG_USER:-pi_admin}"
+BACKUP_DIR="${BACKUP_DIR:-/volume1/backup/ptcg}"
+PG_CONTAINER="${PG_CONTAINER:-db}"
+PG_USER="${PG_USER:-drom}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 
 sql() { docker exec -i "$PG_CONTAINER" psql -U "$PG_USER" -d ptcg -qtAX -v ON_ERROR_STOP=1 "$@"; }
@@ -25,7 +25,7 @@ fail() {
   exit 1
 }
 
-[ -d "$BACKUP_DIR" ] || fail "le dossier $BACKUP_DIR n'existe pas (NAS non monté ? sinon crée-le ou change BACKUP_DIR dans jobs/.env)"
+[ -d "$BACKUP_DIR" ] || fail "le dossier $BACKUP_DIR n'existe pas (crée-le ou change BACKUP_DIR dans jobs/.env)"
 
 file="$BACKUP_DIR/ptcg-$(date +%F).dump"
 docker exec "$PG_CONTAINER" pg_dump -U "$PG_USER" -Fc ptcg > "$file.tmp" || { rm -f "$file.tmp"; fail "pg_dump a échoué"; }

@@ -1,4 +1,4 @@
-// Tout passe par Caddy sur la même origine (voir infra/Caddyfile.ptcg-v2.example).
+// Tout passe par Caddy sur la même origine (voir caddy/Caddyfile du dépôt dromnas).
 // Pour tester depuis le PC sans Caddy, surcharger dans config.local.js.
 export const config = {
   api: '/api',

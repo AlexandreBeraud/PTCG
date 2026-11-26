@@ -1,8 +1,12 @@
-# Tâches de nuit (remake v2)
+# Tâches de nuit
 
 Node 18+ sans dépendance npm. Les jobs écrivent dans le schéma `v2` via
 PostgREST avec un jeton signé (rôle `ptcg_job`), et chaque passage laisse une
 ligne dans `v2.job_runs`, visible dans Réglages.
+
+Les horaires sont dans le dépôt dromnas : `cron/ptcg-jobs` (conteneur
+`ptcg-jobs`) pour `pokemon.js` et `catalogue.js`, `cron/crontab` (conteneur
+`cron`) pour `backup.sh`.
 
 | Script | Quand | Rôle |
 | --- | --- | --- |
